@@ -1,5 +1,4 @@
 const amqp = require("amqplib");
-
 class RabbitMQConnection {
   constructor() {
     this.connection = null;
@@ -8,14 +7,13 @@ class RabbitMQConnection {
   }
 
   async connect() {
-    // لو متصل بالفعل، اخرج ومتاعملش حاجة
     if (this.connected && this.channel) return;
 
     try {
       console.log(`⌛️ Connecting to Rabbit-MQ Server...`);
 
       this.connection = await amqp.connect(
-        `amqp://${rmqUser}:${rmqPass}@${rmqhost}:5672`
+        `amqp://user:password@localhost:5673`
       );
 
       console.log(`✅ Rabbit MQ Connection is ready`);

@@ -1,22 +1,22 @@
-const server = new grpc.Server();
 const grpc = require('@grpc/grpc-js');
 const protoLoader = require('@grpc/proto-loader');
-const packageDefinition = protoLoader.loadSync('service.proto', {
+const server = new grpc.Server();
+const path = require('path');
+const rabbitMQConnection = require('./rabbit');
+const protoPath = path.join(__dirname, 'inventory.proto');
+const packageDefinition = protoLoader.loadSync(protoPath, {
     keepCase: true,
     longs: String,
     enums: String,
     defaults: true,
     oneofs: true
 });
-const myProto = grpc.loadPackageDefinition(packageDefinition);
-server.addService(myProto.InventoryService.service, {
-        CheckStock: (call, callback) => {
-        console.log("طلب جايلي بخصوص المنتج رقم:", call.request.id);
-        
-        callback(null, { isAvailable: true, quantity: 50 }); 
-    }
-});
-
+const rabbit = async () => {
+   await rabbitMQConnection.consume('order_created', (message) => {
+        console.log('Received order created message:', message);
+    });
+}
+rabbit();
 server.bindAsync('0.0.0.0:50051', grpc.ServerCredentials.createInsecure(), () => {
     console.log('Server running on port 50051');
 });
